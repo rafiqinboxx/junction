@@ -1,0 +1,34 @@
+{
+  "license": "OFL-1.1",
+  "full_upstream_license_matches_bundled_copy_ignoring_whitespace": true,
+  "upstream_license": "https://github.com/adobe-fonts/source-sans/blob/release/LICENSE.md",
+  "fonts": [
+    {
+      "file": "dashboard/fonts/source-sans-3-400.ttf",
+      "family": "Source Sans 3",
+      "weight": 400,
+      "copyright": "© 2023 Adobe (http://www.adobe.com/), with Reserved Font Name ‘Source’",
+      "license_url": "http://scripts.sil.org/OFL",
+      "sha256": "20ab9752bd19a373dba627393b6c142e6cf8fc2f219119a8e0cb1442ef679ec5",
+      "binary_modified": false
+    },
+    {
+      "file": "dashboard/fonts/source-sans-3-500.ttf",
+      "family": "Source Sans 3 Medium",
+      "weight": 500,
+      "copyright": "© 2023 Adobe (http://www.adobe.com/), with Reserved Font Name ‘Source’",
+      "license_url": "http://scripts.sil.org/OFL",
+      "sha256": "bec4ffe926595df756b5a1e39a9f704debfab88055d9a157f978eb500444dd28",
+      "binary_modified": false
+    },
+    {
+      "file": "dashboard/fonts/source-sans-3-600.ttf",
+      "family": "Source Sans 3 SemiBold",
+      "weight": 600,
+      "copyright": "© 2023 Adobe (http://www.adobe.com/), with Reserved Font Name ‘Source’",
+      "license_url": "http://scripts.sil.org/OFL",
+      "sha256": "950e66c48e5e60c9407421d0fa601047176f17e0d22a598bbd084dde45a98be2",
+      "binary_modified": false
+    }
+  ]
+}

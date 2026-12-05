@@ -1,0 +1,102 @@
+{
+  "name": "Junction — standalone inbound",
+  "nodes": [
+    {
+      "id": "76a64060-daeb-55de-a479-a0b668e0110b",
+      "name": "WhatsApp incoming",
+      "type": "n8n-nodes-base.whatsAppTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "updates": [
+          "messages"
+        ]
+      },
+      "credentials": {
+        "whatsAppTriggerApi": {
+          "id": "REPLACE_TRIGGER_CREDENTIAL",
+          "name": "Your WhatsApp trigger account"
+        }
+      }
+    },
+    {
+      "id": "e12b31f2-59d3-5a58-a044-8d6e46836360",
+      "name": "Normalize Meta event",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "jsCode": "\nconst rows=[];\nfor (const item of $input.all()) {\n const body=item.json.body||item.json;\n const values=body.entry?body.entry.flatMap(e=>(e.changes||[]).map(c=>c.value)): [body];\n for(const value of values)if(value?.metadata?.phone_number_id&&(value.messages||value.statuses))rows.push({json:value});\n}\nreturn rows;\n"
+      }
+    },
+    {
+      "id": "9438f2d6-4c2d-5adf-ba91-5e3ccd9fd1c2",
+      "name": "Commit inbound and receipts",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://junction:8789/route",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json }}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_BACKEND_CREDENTIAL",
+          "name": "Junction backend header"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
+    }
+  ],
+  "connections": {
+    "WhatsApp incoming": {
+      "main": [
+        [
+          {
+            "node": "Normalize Meta event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Meta event": {
+      "main": [
+        [
+          {
+            "node": "Commit inbound and receipts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Kolkata",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false
+  },
+  "active": false
+}

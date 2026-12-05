@@ -1,0 +1,228 @@
+{
+  "name": "Junction — standalone replies",
+  "nodes": [
+    {
+      "id": "82cbd3b8-5ff0-570f-a416-1b4f29417ebb",
+      "name": "Check Junction replies",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "seconds",
+              "secondsInterval": 15
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "6646268d-5874-5176-a615-6325d8a7e05e",
+      "name": "Claim reply",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://junction:8789/outbox/claim",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_BACKEND_CREDENTIAL",
+          "name": "Junction backend header"
+        }
+      },
+      "retryOnFail": false,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
+    },
+    {
+      "id": "51029153-c8f7-5a2d-a5cc-e1724f027fe7",
+      "name": "Reply is ready",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "d74dd1d9-2249-5c6b-89d3-93c0c7eab0f0",
+              "leftValue": "={{ Boolean($json.delivery) }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "5fd09e44-f343-5529-89c5-956622aa2995",
+      "name": "Send Junction reply",
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        0
+      ],
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "={{ $json.delivery.phone_number_id }}",
+        "recipientPhoneNumber": "={{ $json.delivery.recipient }}",
+        "textBody": "={{ $json.delivery.reply }}",
+        "additionalFields": {
+          "previewUrl": false
+        }
+      },
+      "credentials": {
+        "whatsAppApi": {
+          "id": "REPLACE_WHATSAPP_CREDENTIAL",
+          "name": "Your WhatsApp account"
+        }
+      },
+      "retryOnFail": false,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "267b8fdb-5c08-527b-b789-7a32eeffb557",
+      "name": "Record provider outcome",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        0
+      ],
+      "parameters": {
+        "jsCode": "\nconst a=$('Claim reply').first().json.delivery,r=$input.first().json,b=r.body||r.data||r;\nconst id=b.messages?.[0]?.id||null,s=Number(r.error?.statusCode||r.error?.httpCode||r.statusCode||0);\nconst outcome=id?'accepted':(s>=400&&s<500&&s!==408?'rejected':'uncertain');\nreturn [{json:{message_id:a.message_id,attempt_id:a.attempt_id,outcome,provider_id:id,\n error:id?'':(s?'Provider HTTP '+s:'No acceptance ID; reconcile before retry')}}];\n"
+      }
+    },
+    {
+      "id": "ec892ae2-87ce-5bb8-8710-d3fd59b6694a",
+      "name": "Save reply outcome",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1200,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://junction:8789/outbox/result",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json }}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_BACKEND_CREDENTIAL",
+          "name": "Junction backend header"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
+    }
+  ],
+  "connections": {
+    "Check Junction replies": {
+      "main": [
+        [
+          {
+            "node": "Claim reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claim reply": {
+      "main": [
+        [
+          {
+            "node": "Reply is ready",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reply is ready": {
+      "main": [
+        [
+          {
+            "node": "Send Junction reply",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Send Junction reply": {
+      "main": [
+        [
+          {
+            "node": "Record provider outcome",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record provider outcome": {
+      "main": [
+        [
+          {
+            "node": "Save reply outcome",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Kolkata",
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false,
+    "executionTimeout": 30
+  },
+  "active": false
+}

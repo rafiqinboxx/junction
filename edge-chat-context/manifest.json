@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "Jarvis · Read-only ChatGPT context",
+  "description": "Opt-in local discovery of recent personal ChatGPT conversations for Jarvis. Experimental page reader, no chat writes.",
+  "version": "0.3.0",
+  "permissions": ["scripting", "storage", "alarms"],
+  "optional_host_permissions": ["https://chatgpt.com/*", "http://127.0.0.1/*"],
+  "background": {"service_worker": "worker.js"},
+  "action": {"default_popup": "popup.html", "default_title": "Jarvis chat context"}
+}

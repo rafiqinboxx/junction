@@ -1,0 +1,170 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "conversations"
+  ],
+  "properties": {
+    "conversations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "items",
+          "omission",
+          "resolved",
+          "understanding",
+          "needs_older_context"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "title",
+                "first_action",
+                "kind",
+                "message_id",
+                "quote",
+                "why"
+              ],
+              "properties": {
+                "title": {
+                  "type": "string"
+                },
+                "first_action": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "commitment",
+                    "suggested_next_action"
+                  ]
+                },
+                "message_id": {
+                  "type": "string"
+                },
+                "quote": {
+                  "type": "string"
+                },
+                "why": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "omission": {
+            "type": "string"
+          },
+          "resolved": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "title",
+                "message_id",
+                "quote",
+                "reason",
+                "state"
+              ],
+              "properties": {
+                "title": {
+                  "type": "string"
+                },
+                "message_id": {
+                  "type": "string"
+                },
+                "quote": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string"
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "completed",
+                    "superseded"
+                  ]
+                }
+              }
+            }
+          },
+          "understanding": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "purpose",
+              "latest_decisions"
+            ],
+            "properties": {
+              "purpose": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "text",
+                      "message_id",
+                      "quote"
+                    ],
+                    "properties": {
+                      "text": {
+                        "type": "string"
+                      },
+                      "message_id": {
+                        "type": "string"
+                      },
+                      "quote": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "latest_decisions": {
+                "type": "array",
+                "maxItems": 3,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "text",
+                    "message_id",
+                    "quote"
+                  ],
+                  "properties": {
+                    "text": {
+                      "type": "string"
+                    },
+                    "message_id": {
+                      "type": "string"
+                    },
+                    "quote": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "needs_older_context": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  }
+}

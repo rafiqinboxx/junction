@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+  <title>Junction — app icon</title>
+  <rect width="256" height="256" rx="56" fill="#DAF477"/>
+  <g fill="#202E27" transform="translate(22 22) scale(.828125)">
+    <path d="M171 24H215V101C215 155 184 184 132 196C100 204 84 218 80 228H36C48 191 76 168 111 157C149 145 171 127 171 88V24Z"/>
+    <path d="M36 168C37 128 64 114 102 109C135 105 148 101 157 94C151 120 139 129 115 135C87 143 56 150 36 168Z"/>
+  </g>
+</svg>

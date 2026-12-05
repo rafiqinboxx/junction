@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Jarvis chat context</title><link rel="stylesheet" href="popup.css"></head>
+<body><p class="eyebrow">JARVIS / EDGE CONNECTOR</p><h1>Recent ChatGPT context</h1>
+<p>Refresh recent personal chats into your local index automatically for Plan my day. The background refresh reads up to eight recent chats per batch. Older indexed chats stay available. Checks use an inactive background tab in your existing Edge window. Jarvis never opens or brings forward a reader window.</p>
+<p class="notice">Experimental page reader. Rendered messages only. Account-wide coverage stays <strong>Partial</strong>. Source update time may be unknown.</p>
+<p>Access is limited to <strong>chatgpt.com</strong> and <strong>127.0.0.1</strong>. Chat text is saved to Jarvis on this Mac. No prompts sent, chat changes, cookies copied, or external uploads.</p>
+<button id="connect">Connect and read recent chats</button><button id="refresh" hidden>Check now</button><button id="disconnect" hidden>Disconnect</button>
+<button id="reload">Reload connector</button>
+<p id="status" role="status">Not connected.</p><p id="error" role="alert"></p><div id="details"></div>
+<script src="popup.js"></script></body></html>

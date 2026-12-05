@@ -1,0 +1,23 @@
+name: junction
+services:
+  junction:
+    build:
+      context: ../..
+      dockerfile: deploy/vps/Dockerfile
+    image: junction:local
+    restart: unless-stopped
+    init: true
+    # Isolated Linux host-network mode keeps the default app loopback-only.
+    # Connected WhatsApp mode uses the separate compose file below instead.
+    network_mode: host
+    volumes:
+      - junction_data:/app/.local/data
+      - junction_results:/app/results
+      - junction_codex:/home/node/.codex
+    logging:
+      driver: json-file
+      options: {max-size: 10m, max-file: "3"}
+volumes:
+  junction_data:
+  junction_results:
+  junction_codex:

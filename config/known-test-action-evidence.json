@@ -1,0 +1,10 @@
+{
+  "actions": [
+    {
+      "conversation_id": "bb393ff0-b497-55d6-956d-00a58fa13f7f",
+      "quote": "My next Northstar commitment is to gather three client questions for the brief.",
+      "reason": "Positively identified synthetic Northstar acceptance action.",
+      "evidence": "Public synthetic regression fixture; not a real account record."
+    }
+  ]
+}

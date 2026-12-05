@@ -1,0 +1,20 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["items"],
+  "properties": {
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "quote", "why"],
+        "properties": {
+          "id": {"type": "string"},
+          "quote": {"type": "string"},
+          "why": {"type": "string"}
+        }
+      }
+    }
+  }
+}

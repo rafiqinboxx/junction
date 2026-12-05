@@ -1,0 +1,205 @@
+{
+  "type": "object",
+  "properties": {
+    "status": {
+      "type": "string"
+    },
+    "gmail": {
+      "type": "object",
+      "properties": {
+        "account": {
+          "type": "string"
+        },
+        "query": {
+          "type": "string"
+        },
+        "messages_read": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "finding": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "title",
+              "finding"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "oauth_scopes": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "account",
+        "query",
+        "messages_read",
+        "oauth_scopes"
+      ],
+      "additionalProperties": false
+    },
+    "calendar": {
+      "type": "object",
+      "properties": {
+        "timezone": {
+          "type": "string"
+        },
+        "calendar_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "windows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "start": {
+                "type": "string"
+              },
+              "end": {
+                "type": "string"
+              },
+              "busy": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "start": {
+                      "type": "string"
+                    },
+                    "end": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "start",
+                    "end"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "errors": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "start",
+              "end",
+              "busy",
+              "errors"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "timezone",
+        "calendar_ids",
+        "windows"
+      ],
+      "additionalProperties": false
+    },
+    "recommendation": {
+      "type": "object",
+      "properties": {
+        "start": {
+          "type": "string"
+        },
+        "end": {
+          "type": "string"
+        },
+        "supporting_message_id": {
+          "type": "string"
+        },
+        "supporting_title": {
+          "type": "string"
+        },
+        "outcome": {
+          "type": "string"
+        },
+        "defaults": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "start",
+        "end",
+        "supporting_message_id",
+        "supporting_title",
+        "outcome",
+        "defaults"
+      ],
+      "additionalProperties": false
+    },
+    "test_event": {
+      "type": "object",
+      "properties": {
+        "found": {
+          "type": "boolean"
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "start": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "end": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "found",
+        "id",
+        "start",
+        "end"
+      ],
+      "additionalProperties": false
+    },
+    "blockers": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "status",
+    "gmail",
+    "calendar",
+    "recommendation",
+    "test_event",
+    "blockers",
+    "evidence"
+  ],
+  "additionalProperties": false
+}

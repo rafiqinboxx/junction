@@ -1,0 +1,15 @@
+**
+!src/
+!src/*.py
+!dashboard/
+!dashboard/**
+!config/
+!config/*.json
+!prompts/
+!prompts/*.txt
+!tools/
+!tools/*.py
+!demo/
+!demo/*.py
+**/__pycache__
+**/*.pyc

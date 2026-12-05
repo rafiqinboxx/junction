@@ -1,0 +1,40 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "operation",
+    "system",
+    "item",
+    "canonical_command",
+    "question",
+    "when",
+    "end",
+    "new_title"
+  ],
+  "properties": {
+    "operation": {
+      "type": "string"
+    },
+    "system": {
+      "type": "string"
+    },
+    "item": {
+      "type": "string"
+    },
+    "canonical_command": {
+      "type": "string"
+    },
+    "question": {
+      "type": "string"
+    },
+    "when": {
+      "type": "string"
+    },
+    "end": {
+      "type": "string"
+    },
+    "new_title": {
+      "type": "string"
+    }
+  }
+}

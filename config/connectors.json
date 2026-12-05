@@ -1,0 +1,11 @@
+{
+  "gmail": {
+    "app_id": "connector_2128aebfecb84f64a069897515042a44",
+    "read_tools": ["get_profile", "search_emails", "search_email_ids", "read_email", "batch_read_email", "read_email_thread", "batch_read_email_threads", "list_labels"]
+  },
+  "google_calendar": {
+    "app_id": "connector_947e0d954944416db111db556030eea6",
+    "read_tools": ["get_profile", "list_calendars", "search", "search_events", "read_event", "batch_read_event", "get_availability"],
+    "test_write_tools": ["create_event", "update_event"]
+  }
+}

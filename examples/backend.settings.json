@@ -1,0 +1,13 @@
+{
+  "dataset_id": "junction-your-workspace",
+  "disposable": false,
+  "default_handler": "junction",
+  "oppi_enabled": false,
+  "reminders_enabled": false,
+  "allowed_sender": "REPLACE_RECIPIENT_DIGITS",
+  "phone_number_id": "REPLACE_PHONE_NUMBER_ID",
+  "waba_id": "REPLACE_WABA_ID",
+  "app_id": "REPLACE_META_APP_ID",
+  "service_token": "REPLACE_WITH_A_NEW_RANDOM_SECRET_AT_LEAST_32_CHARACTERS",
+  "display_name": "Your name"
+}

@@ -1,0 +1,519 @@
+{
+  "name": "Junction — standalone reminders",
+  "nodes": [
+    {
+      "id": "cfdb587a-0c71-5f4d-9e1d-b98d7e67ca60",
+      "name": "Check due reminders",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "seconds",
+              "secondsInterval": 15
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "4527f2f6-5968-5d3b-815a-994e9b26a451",
+      "name": "Claim reminder",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://junction:8789/reminders/claim",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{}",
+        "options": {
+          "timeout": 90000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_BACKEND_CREDENTIAL",
+          "name": "Junction backend header"
+        }
+      },
+      "retryOnFail": false,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
+    },
+    {
+      "id": "ffc475a5-2296-55f7-aa27-fd6f88bbba35",
+      "name": "Reminder is ready",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "209c686b-87b5-5ed7-96c7-c158cf728132",
+              "leftValue": "={{ Boolean($json.delivery) }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "b43bf337-0dd2-54c1-bac9-8cace0133616",
+      "name": "Template required",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "bc7848d7-1dfc-5a4e-b110-5f06229936f7",
+              "leftValue": "={{ $json.delivery.needs_template }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "73a66eea-bb86-593f-83bb-bbb78554e5a0",
+      "name": "Read reminder approval",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        -160
+      ],
+      "parameters": {
+        "url": "https://graph.facebook.com/v26.0/REPLACE_WABA_ID/message_templates?name=junction_reminder_v1&fields=name,status,language,components&limit=100",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "whatsAppApi",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "credentials": {
+        "whatsAppApi": {
+          "id": "REPLACE_WHATSAPP_CREDENTIAL",
+          "name": "Your WhatsApp account"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "8af2e73c-0aaa-5c6e-acc2-4f3997a51ce6",
+      "name": "Prepare reminder template",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        -160
+      ],
+      "parameters": {
+        "jsCode": "\nconst d=$('Claim reminder').first().json.delivery;const raw=$input.first().json;const data=raw.body||raw;\nconst t=(data.data||[]).find(t=>t.name===d.template_name&&t.language===d.template_language);\nconst body=t?.components?.find(x=>x.type==='BODY');\nconst expected='*Junction 🧭*\\n\\n*Reminder*\\n{{1}}\\n\\nScheduled: {{2}}\\n{{3}}\\n\\nReply to manage this reminder.';\nif(t?.status!=='APPROVED'||body?.text!==expected)return [{json:{send:false,message_id:d.message_id,attempt_id:d.attempt_id,outcome:'blocked',provider_id:null,error:'Reminder template is '+(t?.status||'unavailable')+'; no unapproved send attempted.'}}];\nconst payload={messaging_product:'whatsapp',to:d.recipient,type:'template',template:{name:d.template_name,language:{code:d.template_language},components:[{type:'body',parameters:d.template_parameters.map(text=>({type:'text',text}))}]}};\nreturn [{json:{send:true,payload}}];\n"
+      }
+    },
+    {
+      "id": "a7dd9286-9841-5e43-af2a-d2387cec877c",
+      "name": "Prepare reminder text",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        160
+      ],
+      "parameters": {
+        "jsCode": "const d=$('Claim reminder').first().json.delivery;return [{json:{send:true,payload:{messaging_product:'whatsapp',to:d.recipient,type:'text',text:{body:d.reply,preview_url:false}}}}];"
+      }
+    },
+    {
+      "id": "1662e90a-9ac7-51bb-9049-0d9912994a87",
+      "name": "Approved for send",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1320,
+        -160
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "b2a4def9-4f96-54a0-a0ec-5d4ec67602b8",
+              "leftValue": "={{ $json.send }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "995feef0-cfe9-50e6-a896-1c13f5b99019",
+      "name": "Recheck before send",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1400,
+        80
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://junction:8789/reminders/recheck",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { message_id: $('Claim reminder').first().json.delivery.message_id, attempt_id: $('Claim reminder').first().json.delivery.attempt_id, payload: $json.payload } }}",
+        "options": {
+          "timeout": 90000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_BACKEND_CREDENTIAL",
+          "name": "Junction backend header"
+        }
+      },
+      "retryOnFail": false,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
+    },
+    {
+      "id": "9c6805ce-efe3-5d77-85c8-a2dfa9ae4874",
+      "name": "Schedule is still current",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1500,
+        80
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "6370408e-f018-5c78-8b2a-3100c32a547c",
+              "leftValue": "={{ $json.send }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "508263c2-f27b-5788-a048-6826d60bc849",
+      "name": "Send reminder",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1540,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ 'https://graph.facebook.com/v26.0/' + $('Claim reminder').first().json.delivery.phone_number_id + '/messages' }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "whatsAppApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.payload }}",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "credentials": {
+        "whatsAppApi": {
+          "id": "REPLACE_WHATSAPP_CREDENTIAL",
+          "name": "Your WhatsApp account"
+        }
+      },
+      "retryOnFail": false,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "04f61b5b-cdee-58b6-9ee5-2b37fe1e4a82",
+      "name": "Record reminder provider outcome",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        0
+      ],
+      "parameters": {
+        "jsCode": "\nconst d=$('Claim reminder').first().json.delivery,r=$input.first().json,b=r.body||r.data||r;\nconst id=b.messages?.[0]?.id||null,s=Number(r.statusCode||r.error?.statusCode||r.error?.httpCode||0),code=Number(b.error?.code||0);\n// Retry only a definitive rejected request, never a timeout, missing ID or 5xx.\nconst transient=[4,80007,130429,131048,131056].includes(code);\nconst outcome=id?'accepted':s===429||(s>=400&&s<500&&s!==408&&transient)?'retry':s>=400&&s<500&&s!==408?'rejected':'uncertain';\nreturn [{json:{message_id:d.message_id,attempt_id:d.attempt_id,outcome,provider_id:id,error:id?'':(s?'Meta HTTP '+s+' code '+code:'No provider acceptance ID; review before retry')}}];\n"
+      }
+    },
+    {
+      "id": "7f57d8e4-ff61-555f-8b16-13415abef0a1",
+      "name": "Save reminder outcome",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1980,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://junction:8789/reminders/result",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json }}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_BACKEND_CREDENTIAL",
+          "name": "Junction backend header"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
+    }
+  ],
+  "connections": {
+    "Check due reminders": {
+      "main": [
+        [
+          {
+            "node": "Claim reminder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claim reminder": {
+      "main": [
+        [
+          {
+            "node": "Reminder is ready",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reminder is ready": {
+      "main": [
+        [
+          {
+            "node": "Template required",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Template required": {
+      "main": [
+        [
+          {
+            "node": "Read reminder approval",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare reminder text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read reminder approval": {
+      "main": [
+        [
+          {
+            "node": "Prepare reminder template",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare reminder template": {
+      "main": [
+        [
+          {
+            "node": "Approved for send",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approved for send": {
+      "main": [
+        [
+          {
+            "node": "Recheck before send",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Save reminder outcome",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recheck before send": {
+      "main": [
+        [
+          {
+            "node": "Schedule is still current",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule is still current": {
+      "main": [
+        [
+          {
+            "node": "Send reminder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send reminder": {
+      "main": [
+        [
+          {
+            "node": "Record reminder provider outcome",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record reminder provider outcome": {
+      "main": [
+        [
+          {
+            "node": "Save reminder outcome",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare reminder text": {
+      "main": [
+        [
+          {
+            "node": "Recheck before send",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Kolkata",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false,
+    "executionTimeout": 150
+  },
+  "active": false
+}

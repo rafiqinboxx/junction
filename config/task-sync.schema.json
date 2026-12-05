@@ -1,0 +1,143 @@
+{
+  "type": "object",
+  "properties": {
+    "gmail_issue": {
+      "type": "string"
+    },
+    "calendar_issue": {
+      "type": "string"
+    },
+    "tasks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "project": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "waiting",
+              "done"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "first_action": {
+            "type": "string"
+          },
+          "due_date": {
+            "type": "string"
+          },
+          "urgency": {
+            "type": "string",
+            "enum": [
+              "high",
+              "normal",
+              "low"
+            ]
+          },
+          "minutes": {
+            "type": "integer"
+          },
+          "source_kind": {
+            "type": "string",
+            "enum": [
+              "gmail",
+              "note"
+            ]
+          },
+          "source_id": {
+            "type": "string"
+          },
+          "quote": {
+            "type": "string"
+          },
+          "existing_id": {
+            "type": "string"
+          },
+          "signal": {
+            "type": "string",
+            "enum": [
+              "none",
+              "routine_ack",
+              "action_changed",
+              "commitment_changed"
+            ]
+          },
+          "due_time": {
+            "type": "string",
+            "description": "HH:MM in the source\u2019s explicit IST or India time, or empty."
+          }
+        },
+        "required": [
+          "title",
+          "project",
+          "status",
+          "reason",
+          "first_action",
+          "due_date",
+          "due_time",
+          "urgency",
+          "minutes",
+          "source_kind",
+          "source_id",
+          "quote",
+          "existing_id",
+          "signal"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "mail_coverage": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "message_id": {
+            "type": "string"
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "actionable",
+              "not_actionable",
+              "excluded",
+              "deferred",
+              "previously_evaluated"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 350
+          },
+          "supporting_text": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "message_id",
+          "decision",
+          "reason",
+          "supporting_text"
+        ]
+      }
+    }
+  },
+  "required": [
+    "gmail_issue",
+    "calendar_issue",
+    "tasks",
+    "mail_coverage"
+  ],
+  "additionalProperties": false
+}
