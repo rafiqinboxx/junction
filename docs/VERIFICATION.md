@@ -58,3 +58,14 @@ Further interaction/visual inspection was interrupted by concurrent browser acti
 | Mac app launcher | Source retained; supplied icon selected | Fresh native build/signing and service setup; not the portable quick-start path |
 
 The 5 December preparation checks did not perform connected-account tests, Meta approval queries, message sends, Calendar mutations, VPS deployment or GitHub publication. Publication and fresh-clone verification are tracked separately below.
+
+
+## Public repository verification — 6 December 2026
+
+Published as [rafiqinboxx/junction](https://github.com/rafiqinboxx/junction), a **single-user, self-hosted preview**, under the adopted MIT license attributed to Syed Rafiq Ahmed.
+
+A fresh public clone of application commit `85b319039b5b3d0594fcf8ae1db31f61efac65d5` matched the full 188-file inventory. With a new empty HOME and no Codex executable on the test PATH, it passed all 524 Python tests, 73 JavaScript tests, privacy/static selection checks, preflight and `tools/verify_local.py` core/demo acceptance. No connected accounts were used. This section and the refreshed inventory are documentation-only follow-up changes.
+
+The fictional demo from that clone also ran in Safari. Five actual-interface screenshots were saved separately for the portfolio: Overview, all-open tasks, projects, a successful deterministic local Talk task creation, and the inline focus extension form. The five-minute extension was then submitted successfully in the disposable session. Screens use fictional Avery/project records; source and Calendar fixtures remain explicitly simulated. No live integration receipts were fabricated. Cropping removed browser chrome only; native interface pixels and logo were retained.
+
+These observations do not establish exhaustive responsive/accessibility coverage, Docker/Linux startup, native launcher installation, account connector compatibility or Meta delivery. Those limitations remain listed above. The running installation and real data were not updated.
