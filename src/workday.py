@@ -268,13 +268,23 @@ def save_task_order(saved, order, at, scope='today'):
     current=unfinished_order(saved) if scope=='all' else pending_today(saved,at)
     if not isinstance(order,list) or any(not isinstance(i,str) for i in order) or len(order)!=len(set(order)) or set(order)!=set(current):
         raise ValueError('The Pending tasks list changed. Reload it before reordering.')
-    # Overview/all-open ordering must not implicitly select another Current task.
+    before=workday_view(saved,at)
+    def first_today():
+        return next((i for i in working_today(saved,at)
+                     if saved['tasks'][i].get('status')=='pending'),None)
+    previous_first=first_today()
+    # Reordering other buckets must not replace an explicit/current selection.
     if scope=='all':
-        selected=workday_view(saved,at)['current']
+        selected=before['current']
         if selected and not today_setting(saved,'today_choice',at):
             saved['today_choice']={'date':at.date().isoformat(),'task_id':selected}
     saved['today_order']=order+[i for i in saved.get('today_order',[]) if i not in current]
     saved['today_order_manual']=True
+    first=first_today()
+    # A new first Today task is the user's next task. Running or paused focus
+    # sessions keep ownership of the card and their existing countdown.
+    if first and first!=previous_first and not before['focus']:
+        saved['today_choice']={'date':at.date().isoformat(),'task_id':first}
     return 'Task order saved.'
 
 
