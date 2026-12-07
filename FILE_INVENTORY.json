@@ -303,6 +303,11 @@
       "sha256": "804beff930193f9e0e970ca61decc55d2945e8c4accdd835f5bb3b2e29289152"
     },
     {
+      "path": "docs/CURRENT_TASK_ORDER.md",
+      "bytes": 2610,
+      "sha256": "4b88bd216df7cf890e6f81039eb770f1cf8322de82b24c4a136cad5a0d9583ac"
+    },
+    {
       "path": "docs/DEMO.md",
       "bytes": 1794,
       "sha256": "f40b8726632ec808dc8e9e732387ead92e1b7c225af7646684a8a867fd67877d"
@@ -669,8 +674,8 @@
     },
     {
       "path": "src/workday.py",
-      "bytes": 46772,
-      "sha256": "986794f4600557e455e9ec980814f04a85b385fc47b07d615111aeb55a6d92f5"
+      "bytes": 47288,
+      "sha256": "d5572a85e4a06069e9a79df0231eb4653b10fbdc031e450d9576d8432295dc51"
     },
     {
       "path": "src/workspace.py",
@@ -851,6 +856,11 @@
       "path": "tests/test_reminders.py",
       "bytes": 16010,
       "sha256": "94d728dc34c450c88e05620aac2d1f5c06e5479be32d634e13f9aa7cb8eab114"
+    },
+    {
+      "path": "tests/test_reorder_current_task.py",
+      "bytes": 6239,
+      "sha256": "3354ab6041257a263c1fdbd460ec3f921550945ce4c4e440ec2a0b27b5d9c264"
     },
     {
       "path": "tests/test_router.py",
